@@ -75,23 +75,23 @@ def ejecutar_modificar():
     linea()
     
     p = personas[indice_real]
-    p["nombre_completo"]    = ingresar_dato(f"1. Nombre completo [{p.get('nombre_completo','')}]: ") or p["nombre_completo"]
-    p["numero_cedula"]      = ingresar_dato(f"2. Cédula/Documento [{p.get('numero_cedula','')}]: ") or p["numero_cedula"]
-    p["celular"]            = ingresar_dato(f"3. Celular [{p.get('celular','')}]: ") or p["celular"]
-    p["telefono_fijo"]      = ingresar_dato(f"4. Teléfono fijo [{p.get('telefono_fijo','')}]: ") or p["telefono_fijo"]
-    p["correo_electronico"] = ingresar_dato(f"5. Correo [{p.get('correo_electronico','')}]: ") or p["correo_electronico"]
-    p["fecha_nacimiento"]   = ingresar_dato(f"6. F. Nacimiento [{p.get('fecha_nacimiento','')}]: ") or p["fecha_nacimiento"]
-    p["edad"]               = ingresar_dato(f"7. Edad [{p.get('edad','')}]: ") or p["edad"]
-    p["estado_civil"]       = ingresar_dato(f"8. Estado civil [{p.get('estado_civil','')}]: ") or p["estado_civil"]
-    p["profesion"]          = ingresar_dato(f"9. Profesión [{p.get('profesion','')}]: ") or p["profesion"]
-    p["donde_vive"]         = ingresar_dato(f"10. Dónde vive [{p.get('donde_vive','')}]: ") or p["donde_vive"]
-    p["barrio"]             = ingresar_dato(f"11. Barrio [{p.get('barrio','')}]: ") or p["barrio"]
-    p["ciudad"]             = ingresar_dato(f"12. Ciudad [{p.get('ciudad','')}]: ") or p["ciudad"]
-    p["pais"]               = ingresar_dato(f"13. País [{p.get('pais','')}]: ") or p["pais"]
-    p["donde_nacio"]        = ingresar_dato(f"14. Dónde nació [{p.get('donde_nacio','')}]: ") or p["donde_nacio"]
-    p["donde_crio"]         = ingresar_dato(f"15. Dónde se crió [{p.get('donde_crio','')}]: ") or p["donde_crio"]
-    p["nacionalidad"]       = ingresar_dato(f"16. Nacionalidad [{p.get('nacionalidad','')}]: ") or p["nacionalidad"]
-    p["informacion_extra"]  = ingresar_dato(f"17. Info adicional [{p.get('informacion_extra','')}]: ") or p["informacion_extra"]
+    p["nombre_completo"]    = ingresar_dato(f"1. Nombre completo [{p.get('nombre_completo','')}]: ") or p.get("nombre_completo", "")
+    p["numero_cedula"]      = ingresar_dato(f"2. Cédula/Documento [{p.get('numero_cedula','')}]: ") or p.get("numero_cedula", "")
+    p["celular"]            = ingresar_dato(f"3. Celular [{p.get('celular','')}]: ") or p.get("celular", "")
+    p["telefono_fijo"]      = ingresar_dato(f"4. Teléfono fijo [{p.get('telefono_fijo','')}]: ") or p.get("telefono_fijo", "")
+    p["correo_electronico"] = ingresar_dato(f"5. Correo [{p.get('correo_electronico','')}]: ") or p.get("correo_electronico", "")
+    p["fecha_nacimiento"]   = ingresar_dato(f"6. F. Nacimiento [{p.get('fecha_nacimiento','')}]: ") or p.get("fecha_nacimiento", "")
+    p["edad"]               = ingresar_dato(f"7. Edad [{p.get('edad','')}]: ") or p.get("edad", "")
+    p["estado_civil"]       = ingresar_dato(f"8. Estado civil [{p.get('estado_civil','')}]: ") or p.get("estado_civil", "")
+    p["profesion"]          = ingresar_dato(f"9. Profesión [{p.get('profesion','')}]: ") or p.get("profesion", "")
+    p["donde_vive"]         = ingresar_dato(f"10. Dónde vive [{p.get('donde_vive','')}]: ") or p.get("donde_vive", "")
+    p["barrio"]             = ingresar_dato(f"11. Barrio [{p.get('barrio','')}]: ") or p.get("barrio", "")
+    p["ciudad"]             = ingresar_dato(f"12. Ciudad [{p.get('ciudad','')}]: ") or p.get("ciudad", "")
+    p["pais"]               = ingresar_dato(f"13. País [{p.get('pais','')}]: ") or p.get("pais", "")
+    p["donde_nacio"]        = ingresar_dato(f"14. Dónde nació [{p.get('donde_nacio','')}]: ") or p.get("donde_nacio", "")
+    p["donde_crio"]         = ingresar_dato(f"15. Dónde se crió [{p.get('donde_crio','')}]: ") or p.get("donde_crio", "")
+    p["nacionalidad"]       = ingresar_dato(f"16. Nacionalidad [{p.get('nacionalidad','')}]: ") or p.get("nacionalidad", "")
+    p["informacion_extra"]  = ingresar_dato(f"17. Info adicional [{p.get('informacion_extra','')}]: ") or p.get("informacion_extra", "")
     
     guardar_datos(personas)
     linea()
