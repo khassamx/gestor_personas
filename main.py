@@ -31,8 +31,8 @@ def mostrar_menu():
     lento("  6 │ 💾 Crear respaldo")
     lento("  7 │ 📥 Restaurar respaldo")
     lento("  8 │ 🔎 Búsqueda avanzada")
-    lento("  9 │ 📷 Leer datos desde imagen")
-    lento(" 10 │ 🌐 Abrir interfaz web")
+    lento("  9 │ 📷 Cargar imagen desde página web")
+    lento(" 10 │ 🌐 Ver todos los datos en interfaz web")
     lento("  0 │ 🚪 Salir del sistema")
     linea()
     opcion = input("➤ Selecciona una opción: ").strip()
@@ -71,8 +71,8 @@ def main():
             ejecutar_buscar_avanzado()
         elif opcion == "9":
             limpiar_pantalla()
-            from ocr_imagenes import ejecutar_leer_imagen
-            ejecutar_leer_imagen()
+            from subir_web import ejecutar_web_subida
+            ejecutar_web_subida()
         elif opcion == "10":
             limpiar_pantalla()
             from web_interfaz import ejecutar_web
