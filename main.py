@@ -5,6 +5,7 @@ from funciones_aux import lento, linea, limpiar_pantalla
 from guardar import ejecutar_guardar
 from ver_todas import ejecutar_ver_todas
 from buscar import ejecutar_buscar
+from modificar import ejecutar_modificar
 
 def mostrar_menu():
     limpiar_pantalla()
@@ -14,6 +15,7 @@ def mostrar_menu():
     lento("  1 │ 📝 Guardar nueva persona")
     lento("  2 │ 📋 Ver TODAS las personas")
     lento("  3 │ 🔍 Buscar persona")
+    lento("  4 │ ✏️ Modificar datos de persona")
     lento("  0 │ 🚪 Salir del sistema")
     linea()
     opcion = input("➤ Selecciona una opción: ").strip()
@@ -32,6 +34,9 @@ def main():
         elif opcion == "3":
             limpiar_pantalla()
             ejecutar_buscar()
+        elif opcion == "4":
+            limpiar_pantalla()
+            ejecutar_modificar()
         elif opcion == "0":
             linea()
             lento("  👋 Saliendo del sistema... ¡Hasta luego!", 0.03)
