@@ -1,22 +1,22 @@
 # 📂 Gestor de Información Personal
-Herramienta local para guardar y consultar datos de personas. Diseñada para ejecutarse en Termux (Android).
+Sistema modular para guardar y consultar datos personales. Diseñado para Termux (Android).
 
-## ⚠️ Importante
-- **Los datos se guardan localmente** en el archivo `personas.txt`
-- No se envía información a ningún servidor
-- GitHub se usa solo como respaldo del código, no de tus datos privados
-- Mantené tu archivo `personas.txt` seguro y con respaldo propio
+## 📁 Estructura
+- `main.py` — Menú principal
+- `guardar.py` — Guardar nuevos registros
+- `ver_todas.py` — Lista completa de personas
+- `buscar.py` — Buscador por nombre/celular
+- `funciones_aux.py` — Recursos compartidos
+- `personas.txt` — Archivo de datos (se genera automáticamente)
 
-## 🚀 Cómo usar en Termux
+## ⚠️ Aviso
+- **Los datos se guardan localmente** en `personas.txt`
+- GitHub sirve de respaldo para el código, **no subas tu archivo personas.txt** por seguridad
+- Cada módulo es independiente: podés editar uno sin romper los demás
+
+## 🚀 Instalación en Termux
 ```bash
-# Instalar Python si no lo tenés
 pkg update && pkg upgrade -y
 pkg install python -y
-
-# Crear carpeta y entrar
 mkdir gestor_personas
 cd gestor_personas
-
-# Crear el archivo main.py con el código de arriba
-# Ejecutar
-python main.py
