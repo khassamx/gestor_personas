@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 import time
-from funciones_aux import lento, linea, limpiar_pantalla
+from funciones_aux import lento, linea, limpiar_pantalla, cargar_datos
 from inicio import pantalla_inicio, pedir_contraseña
 from guardar import ejecutar_guardar
 from ver_todas import ejecutar_ver_todas
@@ -19,7 +19,7 @@ def mostrar_menu():
     lento("           🄺🄰🄾🅂 — Versión 1.0", 0.05)
     linea()
     
-    personas = __import__('funciones_aux').funciones_aux.cargar_datos()
+    personas = cargar_datos()
     lento(f"  📊 Total de personas registradas: {len(personas)}")
     linea()
     
@@ -31,6 +31,8 @@ def mostrar_menu():
     lento("  6 │ 💾 Crear respaldo")
     lento("  7 │ 📥 Restaurar respaldo")
     lento("  8 │ 🔎 Búsqueda avanzada")
+    lento("  9 │ 📷 Leer datos desde imagen")
+    lento(" 10 │ 🌐 Abrir interfaz web")
     lento("  0 │ 🚪 Salir del sistema")
     linea()
     opcion = input("➤ Selecciona una opción: ").strip()
@@ -67,6 +69,14 @@ def main():
         elif opcion == "8":
             limpiar_pantalla()
             ejecutar_buscar_avanzado()
+        elif opcion == "9":
+            limpiar_pantalla()
+            from ocr_imagenes import ejecutar_leer_imagen
+            ejecutar_leer_imagen()
+        elif opcion == "10":
+            limpiar_pantalla()
+            from web_interfaz import ejecutar_web
+            ejecutar_web()
         elif opcion == "0":
             linea()
             lento("  👋 Saliendo del sistema KAOS... ¡Hasta luego!", 0.03)
