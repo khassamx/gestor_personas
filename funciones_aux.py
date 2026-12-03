@@ -1,47 +1,42 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 import time
-import os
 
-ARCHIVO_DATOS = "personas.txt"
-
-def lento(texto, delay=0.03):
-    for c in texto:
-        print(c, end='', flush=True)
-        time.sleep(delay)
-    print()
+def lento(texto, velocidad=0.03):
+    """Muestra texto de una vez, sin escribir letra por letra"""
+    print(texto)
 
 def linea():
-    lento("═"*50, 0.01)
+    print("  ───────────────────────────────────────────────────────────")
 
 def limpiar_pantalla():
-    os.system("clear")
+    print("\033c", end="")
 
 def cargar_datos():
-    if not os.path.exists(ARCHIVO_DATOS):
+    try:
+        with open("personas.txt", "r", encoding="utf-8") as f:
+            lineas = f.readlines()
+    except FileNotFoundError:
         return []
+    
     personas = []
-    with open(ARCHIVO_DATOS, "r", encoding="utf-8") as f:
-        bloques = f.read().strip().split("\n---REGISTRO---\n")
-        for b in bloques:
-            if b.strip():
-                datos = {}
-                for linea in b.strip().split("\n"):
-                    if ":" in linea:
-                        clave, valor = linea.split(":", 1)
-                        datos[clave.strip()] = valor.strip()
-                personas.append(datos)
+    for linea in lineas:
+        if not linea.strip():
+            continue
+        partes = linea.strip().split(" | ")
+        p = {}
+        for parte in partes:
+            if ": " in parte:
+                clave, valor = parte.split(": ", 1)
+                p[clave] = valor
+        personas.append(p)
     return personas
 
 def guardar_datos(personas):
-    with open(ARCHIVO_DATOS, "w", encoding="utf-8") as f:
+    with open("personas.txt", "w", encoding="utf-8") as f:
         for p in personas:
+            partes = []
             for clave, valor in p.items():
-                f.write(f"{clave}:{valor}\n")
-            f.write("---REGISTRO---\n")
-    return True
-
-def ingresar_dato(pregunta):
-    lento(pregunta)
-    valor = input("➤ ").strip()
-    return valor
+                if valor:
+                    partes.append(f"{clave}: {valor}")
+            f.write(" | ".join(partes) + "\n")
