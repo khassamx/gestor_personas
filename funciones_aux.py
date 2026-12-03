@@ -12,6 +12,13 @@ def linea():
 def limpiar_pantalla():
     print("\033c", end="")
 
+def ingresar_dato(etiqueta, valor_por_defecto=""):
+    """Pide un dato al usuario"""
+    if valor_por_defecto:
+        respuesta = input(f"  {etiqueta} [{valor_por_defecto}]: ").strip()
+        return respuesta if respuesta else valor_por_defecto
+    return input(f"  {etiqueta}: ").strip()
+
 def cargar_datos():
     try:
         with open("personas.txt", "r", encoding="utf-8") as f:
