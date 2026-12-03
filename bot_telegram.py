@@ -379,4 +379,18 @@ def ejecutar_bot_telegram():
     linea()
     lento(f"       🤖 {NOMBRE_BOT} — v{VERSION}", 0.05)
     linea()
-    lento("  ✅ Bot iniciado correctamente!", 0.0
+    lento("  ✅ Bot iniciado correctamente!", 0.0   
+    lento("  💡 Abre Telegram, busca tu bot y escribe /start", 0.03)
+    lento("  ⚠️ Presiona Ctrl + C para detenerlo", 0.03)
+    linea()
+    
+    try:
+        updater.start_polling()
+        updater.idle()
+    except KeyboardInterrupt:
+        lento("\n  👋 Bot detenido. Volviendo a KAOS...", 0.03)
+        time.sleep(0.5)
+
+if __name__ == "__main__":
+    ejecutar_bot_telegram()
+
