@@ -36,67 +36,83 @@ def mostrar_menu():
 """)
     return input("➤ Selecciona una opción: ").strip()
 
-# ─── IMPORTAR FUNCIONES ───
-def cargar_sistema():
-    from funciones_aux import cargar_datos, guardar_datos
-    return cargar_datos, guardar_datos
-
 # ─── OPCIONES DEL MENÚ ───
 def opcion_1_guardar():
-    from sistema.guardar import ejecutar_guardar
-    ejecutar_guardar()
+    try:
+        from sistema.guardar import ejecutar_guardar
+        ejecutar_guardar()
+    except ImportError as e:
+        print(f"⚠️ Módulo no disponible: {e}")
 
 def opcion_2_ver_todos():
-    from sistema.ver_todos import ejecutar_ver_todos
-    ejecutar_ver_todos()
+    try:
+        from sistema.ver_todos import ejecutar_ver_todos
+        ejecutar_ver_todos()
+    except ImportError as e:
+        print(f"⚠️ Módulo no disponible: {e}")
 
 def opcion_3_buscar():
-    from sistema.buscar import ejecutar_buscar
-    ejecutar_buscar()
+    try:
+        from sistema.buscar import ejecutar_buscar
+        ejecutar_buscar()
+    except ImportError as e:
+        print(f"⚠️ Módulo no disponible: {e}")
 
 def opcion_4_modificar():
-    from sistema.modificar import ejecutar_modificar
-    ejecutar_modificar()
+    try:
+        from sistema.modificar import ejecutar_modificar
+        ejecutar_modificar()
+    except ImportError as e:
+        print(f"⚠️ Módulo no disponible: {e}")
 
 def opcion_5_favoritos():
-    from sistema.favoritos import ejecutar_favoritos
-    ejecutar_favoritos()
+    try:
+        from sistema.favoritos import ejecutar_favoritos
+        ejecutar_favoritos()
+    except ImportError as e:
+        print(f"⚠️ Módulo no disponible: {e}")
 
 def opcion_6_desde_imagen():
     print("\n📤 Abriendo cargador de imágenes...")
     try:
-        from subir_web import ejecutar_web_subida
-        ejecutar_web_subida()
-    except ImportError:
-        print("⚠️ Módulo no disponible")
+        import subir_web
+        subir_web.ejecutar_web_subida()
+    except ImportError as e:
+        print(f"⚠️ Módulo no disponible: {e}")
 
 def opcion_7_web():
     print("\n🌐 Abriendo sitio web...")
     try:
-        from subir_web import ejecutar_web_subida
+        import subir_web
         print("➡️ Abre en tu navegador: http://127.0.0.1:5000")
-        ejecutar_web_subida()
-    except ImportError:
-        print("⚠️ No se pudo iniciar el servidor web")
+        subir_web.ejecutar_web_subida()
+    except ImportError as e:
+        print(f"⚠️ No se pudo iniciar el servidor web: {e}")
 
 def opcion_8_bot_telegram():
     print("\n🤖 Iniciando Bot de KAOS en Telegram...")
     print("══════════════════════════════════════════")
     try:
-        os.chdir(os.path.join(os.path.dirname(__file__), "telegram"))
-        from main_telegram import ejecutar_bot_telegram
-        ejecutar_bot_telegram()
-    except ImportError as e:
-        print(f"❌ Error al iniciar el bot: {e}")
-        print("⚠️ Verifica que el archivo main_telegram.py esté en la carpeta telegram/")
+        ruta_main = os.path.join(os.path.dirname(__file__), "telegram", "main_telegram.py")
+        if not os.path.exists(ruta_main):
+            print(f"❌ No encontrado en: {ruta_main}")
+            print("⚠️ Verifica que main_telegram.py esté dentro de la carpeta telegram/")
+            return
+        
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("main_telegram", ruta_main)
+        modulo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(modulo)
+        modulo.ejecutar_bot_telegram()
     except Exception as e:
-        print(f"❌ {e}")
+        print(f"❌ Error al iniciar el bot: {e}")
 
 def opcion_9_cola_mensajes():
     print("\n📋 Mensajes pendientes de Telegram:")
     print("══════════════════════════════════════════")
     try:
-        os.chdir(os.path.join(os.path.dirname(__file__), "telegram"))
+        ruta_cola = os.path.join(os.path.dirname(__file__), "telegram")
+        sys.path.insert(0, ruta_cola)
         from cola_mensajes.gestor_cola import obtener_pendientes
         pendientes = obtener_pendientes()
         if not pendientes:
