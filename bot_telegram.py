@@ -19,7 +19,7 @@ except ImportError:
     exit()
 
 # ─────────── CONFIGURACIÓN ───────────
-TOKEN = "PON_TU_TOKEN_AQUI"  # ← Tu token del BotFather
+TOKEN = "9287068233:AAHEygv5VyiINKFCfiXm3yFQbe-UIsDkRAQ"  # ← Tu token del BotFather
 MODO_GUARDAR_TEXTO = False   # Estado: esperando texto
 datos_temporales = {}         # Datos que se van leyendo
 
