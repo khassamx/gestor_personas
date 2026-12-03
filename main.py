@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 import time
-from funciones_aux import lento, linea, limpiar_pantalla, cargar_datos
+from funciones_aux import linea, limpiar_pantalla, cargar_datos
 from inicio import pantalla_inicio, pedir_contraseña
 from guardar import ejecutar_guardar
 from ver_tabla import ejecutar_ver_tabla
@@ -19,9 +19,9 @@ from bot_telegram import ejecutar_bot_telegram
 
 def mostrar_menu():
     limpiar_pantalla()
-    linea()
+    print("")
     print("      🄺🄰🄾🅂 — GESTOR DE INFORMACIÓN PERSONAL")
-    print("           Versión 1.0 — Telegram Bot incluido")
+    print("           Versión 1.0 — Rápido y Directo")
     linea()
     
     personas = cargar_datos()
@@ -56,7 +56,7 @@ def main():
     
     while True:
         mostrar_menu()
-        opcion = input("  ➤ Seleccioná una opción: ").strip()
+        opcion = input("  ➤ Ingresá número: ").strip()
         
         if opcion == "1":
             limpiar_pantalla()
@@ -98,14 +98,12 @@ def main():
             limpiar_pantalla()
             ejecutar_restaurar()
         elif opcion == "0":
-            print("\n  👋 ¡Hasta luego! Gracias por usar KAOS")
-            time.sleep(1)
+            print("\n  👋 ¡Hasta luego!")
+            time.sleep(0.5)
             break
         else:
-            linea()
-            print("  ⚠️ Opción inválida. Intentá nuevamente.")
-            linea()
-            time.sleep(1)
+            print("  ⚠️ Opción no válida. Escribí un número del menú.")
+            time.sleep(0.8)
 
 if __name__ == "__main__":
     main()
