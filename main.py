@@ -1,109 +1,112 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+"""
+🄺🄰🄾🅂 — Gestor de Personas
+Main principal — Conecta todos los módulos
+"""
+import os
+import sys
 import time
-from funciones_aux import linea, limpiar_pantalla, cargar_datos
-from inicio import pantalla_inicio, pedir_contraseña
-from guardar import ejecutar_guardar
-from ver_tabla import ejecutar_ver_tabla
-from ver_favoritos import ejecutar_ver_favoritos
-from favoritos import ejecutar_favoritos
-from buscar import ejecutar_buscar
-from modificar import ejecutar_modificar
-from eliminar import ejecutar_eliminar
-from respaldar import ejecutar_respaldar
-from restaurar import ejecutar_restaurar
-from buscar_avanzado import ejecutar_buscar_avanzado
-from subir_web import ejecutar_web_subida
-from web_interfaz import ejecutar_web_interfaz
-from bot_telegram import ejecutar_bot_telegram
 
+# Importar funciones auxiliares
+from funciones_aux import linea, lento, cargar_datos
+
+# ─── CARGAR MÓDULOS ───
+def cargar_modulos():
+    print("\n  ⏳ Cargando módulos...")
+    
+    # Iniciar Telegram automáticamente en segundo plano
+    try:
+        from telegram.main_telegram import ejecutar_bot_telegram
+        print("  ✅ Telegram: ACTIVO")
+    except Exception as e:
+        print(f"  ⚠️ Telegram: Error - {e}")
+    
+    time.sleep(0.5)
+    print("  ✅ Sistema listo!\n")
+
+# ─── MENÚ PRINCIPAL ───
 def mostrar_menu():
-    limpiar_pantalla()
-    print("")
-    print("      🄺🄰🄾🅂 — GESTOR DE INFORMACIÓN PERSONAL")
-    print("           Versión 1.0 — Rápido y Directo")
     linea()
-    
-    personas = cargar_datos()
-    print(f"  📊 Total registros: {len(personas)}")
+    print("       🄺🄰🄾🅂  —  VERSIÓN 2.0")
     linea()
-    
-    print("  📁  —  DATOS —")
-    print("  1 │ 📝 Guardar nueva persona")
-    print("  2 │ 📋 Ver listado en tabla")
-    print("  3 │ ⭐ Mis favoritos")
-    print("  4 │ ✏️ Gestionar favoritos")
-    print("  5 │ 🔍 Buscar persona")
-    print("  6 │ 🔎 Búsqueda avanzada")
-    print("  7 │ ✏️ Modificar datos")
-    print("  8 │ 🗑️ Eliminar persona")
+    print("""
+  1. 📝 Guardar nueva persona
+  2. 📋 Ver todos los registros
+  3. 🔍 Buscar persona
+  4. ✏️ Modificar datos
+  5. ❌ Eliminar registro
+  6. ⭐ Favoritos
+  7. 💾 Respaldar datos
+  8. 📂 Restaurar datos
+  9. 📤 Subir desde imagen (OCR)
+ 10. 🌐 Abrir interfaz Web
+  11. 📧 Correo / Enviar datos
+  0. ❌ Salir del sistema
+    """)
     linea()
-    print("  🌐  —  HERRAMIENTAS WEB —")
-    print("  9 │ 📷 Cargar imagen desde página web")
-    print(" 10 │ 🌐 Ver datos en interfaz web")
-    print(" 11 │ 🤖 Iniciar Bot de Telegram")
-    linea()
-    print("  💾  —  RESPALDOS —")
-    print(" 12 │ 💾 Crear respaldo")
-    print(" 13 │ 📥 Restaurar respaldo")
-    linea()
-    print("  0 │ 🚪 Salir del sistema")
-    linea()
+    return input("  ➤ Selecciona una opción: ").strip()
 
+# ─── EJECUTAR OPCIONES ───
+def ejecutar_opcion(opcion):
+    if opcion == "1":
+        from sistema.main_sistema import opcion_guardar
+        opcion_guardar()
+    elif opcion == "2":
+        from sistema.main_sistema import opcion_ver_todas
+        opcion_ver_todas()
+    elif opcion == "3":
+        from sistema.main_sistema import opcion_buscar
+        opcion_buscar()
+    elif opcion == "4":
+        from sistema.main_sistema import opcion_modificar
+        opcion_modificar()
+    elif opcion == "5":
+        from sistema.main_sistema import opcion_eliminar
+        opcion_eliminar()
+    elif opcion == "6":
+        from sistema.main_sistema import opcion_favoritos
+        opcion_favoritos()
+    elif opcion == "7":
+        from sistema.main_sistema import opcion_respaldar
+        opcion_respaldar()
+    elif opcion == "8":
+        from sistema.main_sistema import opcion_restaurar
+        opcion_restaurar()
+    elif opcion == "9":
+        from sistema.main_sistema import opcion_ocr
+        opcion_ocr()
+    elif opcion == "10":
+        from web.main_web import iniciar_servidor
+        print("\n  🌐 Abriendo servidor web...")
+        iniciar_servidor()
+    elif opcion == "11":
+        from correo.main_correo import gestor_correo
+        gestor_correo()
+    elif opcion == "0":
+        return False
+    else:
+        print("\n  ⚠️ Opción no válida. Intenta nuevamente.")
+    input("\n  Presiona ENTER para continuar...")
+    return True
+
+# ─── PROGRAMA PRINCIPAL ───
 def main():
-    if not pedir_contraseña():
-        return
+    os.system('clear')
+    linea()
+    lento("       🄺🄰🄾🅂  —  GESTOR DE PERSONAS", 0.05)
+    linea()
+    cargar_modulos()
     
     while True:
-        mostrar_menu()
-        opcion = input("  ➤ Ingresá número: ").strip()
-        
-        if opcion == "1":
-            limpiar_pantalla()
-            ejecutar_guardar()
-        elif opcion == "2":
-            limpiar_pantalla()
-            ejecutar_ver_tabla()
-        elif opcion == "3":
-            limpiar_pantalla()
-            ejecutar_ver_favoritos()
-        elif opcion == "4":
-            limpiar_pantalla()
-            ejecutar_favoritos()
-        elif opcion == "5":
-            limpiar_pantalla()
-            ejecutar_buscar()
-        elif opcion == "6":
-            limpiar_pantalla()
-            ejecutar_buscar_avanzado()
-        elif opcion == "7":
-            limpiar_pantalla()
-            ejecutar_modificar()
-        elif opcion == "8":
-            limpiar_pantalla()
-            ejecutar_eliminar()
-        elif opcion == "9":
-            limpiar_pantalla()
-            ejecutar_web_subida()
-        elif opcion == "10":
-            limpiar_pantalla()
-            ejecutar_web_interfaz()
-        elif opcion == "11":
-            limpiar_pantalla()
-            ejecutar_bot_telegram()
-        elif opcion == "12":
-            limpiar_pantalla()
-            ejecutar_respaldar()
-        elif opcion == "13":
-            limpiar_pantalla()
-            ejecutar_restaurar()
-        elif opcion == "0":
-            print("\n  👋 ¡Hasta luego!")
-            time.sleep(0.5)
+        os.system('clear')
+        opcion = mostrar_menu()
+        continuar = ejecutar_opcion(opcion)
+        if not continuar:
+            linea()
+            lento("  👋 Gracias por usar KAOS — ¡Hasta pronto!", 0.05)
+            linea()
             break
-        else:
-            print("  ⚠️ Opción no válida. Escribí un número del menú.")
-            time.sleep(0.8)
 
 if __name__ == "__main__":
     main()
