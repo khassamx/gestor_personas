@@ -4,90 +4,108 @@ import time
 from funciones_aux import lento, linea, limpiar_pantalla, cargar_datos
 from inicio import pantalla_inicio, pedir_contraseña
 from guardar import ejecutar_guardar
-from ver_todas import ejecutar_ver_todas
+from ver_tabla import ejecutar_ver_tabla
+from ver_favoritos import ejecutar_ver_favoritos
+from favoritos import ejecutar_favoritos
 from buscar import ejecutar_buscar
 from modificar import ejecutar_modificar
 from eliminar import ejecutar_eliminar
 from respaldar import ejecutar_respaldar
 from restaurar import ejecutar_restaurar
 from buscar_avanzado import ejecutar_buscar_avanzado
+from subir_web import ejecutar_web_subida
+from web_interfaz import ejecutar_web_interfaz
+from bot_telegram import ejecutar_bot_telegram
 
 def mostrar_menu():
     limpiar_pantalla()
     linea()
-    lento("      🄶🄴🅂🅃🄾🅁 🄳🄴 🄸🄽🄵🄾🅁🄼🄰🄲🄸🄾🄽", 0.05)
-    lento("           🄺🄰🄾🅂 — Versión 1.0", 0.05)
+    print("      🄺🄰🄾🅂 — GESTOR DE INFORMACIÓN PERSONAL")
+    print("           Versión 1.0 — Telegram Bot incluido")
     linea()
     
     personas = cargar_datos()
-    lento(f"  📊 Total de personas registradas: {len(personas)}")
+    print(f"  📊 Total registros: {len(personas)}")
     linea()
     
-    lento("  1 │ 📝 Guardar nueva persona")
-    lento("  2 │ 📋 Ver listado completo")
-    lento("  3 │ 🔍 Búsqueda rápida")
-    lento("  4 │ ✏️ Modificar datos")
-    lento("  5 │ 🗑️ Eliminar persona")
-    lento("  6 │ 💾 Crear respaldo")
-    lento("  7 │ 📥 Restaurar respaldo")
-    lento("  8 │ 🔎 Búsqueda avanzada")
-    lento("  9 │ 📷 Cargar imagen desde página web")
-    lento(" 10 │ 🌐 Ver todos los datos en interfaz web")
-    lento("  0 │ 🚪 Salir del sistema")
+    print("  📁  —  DATOS —")
+    print("  1 │ 📝 Guardar nueva persona")
+    print("  2 │ 📋 Ver listado en tabla")
+    print("  3 │ ⭐ Mis favoritos")
+    print("  4 │ ✏️ Gestionar favoritos")
+    print("  5 │ 🔍 Buscar persona")
+    print("  6 │ 🔎 Búsqueda avanzada")
+    print("  7 │ ✏️ Modificar datos")
+    print("  8 │ 🗑️ Eliminar persona")
     linea()
-    opcion = input("➤ Selecciona una opción: ").strip()
-    return opcion
+    print("  🌐  —  HERRAMIENTAS WEB —")
+    print("  9 │ 📷 Cargar imagen desde página web")
+    print(" 10 │ 🌐 Ver datos en interfaz web")
+    print(" 11 │ 🤖 Iniciar Bot de Telegram")
+    linea()
+    print("  💾  —  RESPALDOS —")
+    print(" 12 │ 💾 Crear respaldo")
+    print(" 13 │ 📥 Restaurar respaldo")
+    linea()
+    print("  0 │ 🚪 Salir del sistema")
+    linea()
 
 def main():
     if not pedir_contraseña():
         return
     
     while True:
-        opcion = mostrar_menu()
+        mostrar_menu()
+        opcion = input("  ➤ Seleccioná una opción: ").strip()
         
         if opcion == "1":
             limpiar_pantalla()
             ejecutar_guardar()
         elif opcion == "2":
             limpiar_pantalla()
-            ejecutar_ver_todas()
+            ejecutar_ver_tabla()
         elif opcion == "3":
             limpiar_pantalla()
-            ejecutar_buscar()
+            ejecutar_ver_favoritos()
         elif opcion == "4":
             limpiar_pantalla()
-            ejecutar_modificar()
+            ejecutar_favoritos()
         elif opcion == "5":
             limpiar_pantalla()
-            ejecutar_eliminar()
+            ejecutar_buscar()
         elif opcion == "6":
             limpiar_pantalla()
-            ejecutar_respaldar()
+            ejecutar_buscar_avanzado()
         elif opcion == "7":
             limpiar_pantalla()
-            ejecutar_restaurar()
+            ejecutar_modificar()
         elif opcion == "8":
             limpiar_pantalla()
-            ejecutar_buscar_avanzado()
+            ejecutar_eliminar()
         elif opcion == "9":
             limpiar_pantalla()
-            from subir_web import ejecutar_web_subida
             ejecutar_web_subida()
         elif opcion == "10":
             limpiar_pantalla()
-            from web_interfaz import ejecutar_web
-            ejecutar_web()
+            ejecutar_web_interfaz()
+        elif opcion == "11":
+            limpiar_pantalla()
+            ejecutar_bot_telegram()
+        elif opcion == "12":
+            limpiar_pantalla()
+            ejecutar_respaldar()
+        elif opcion == "13":
+            limpiar_pantalla()
+            ejecutar_restaurar()
         elif opcion == "0":
-            linea()
-            lento("  👋 Saliendo del sistema KAOS... ¡Hasta luego!", 0.03)
-            linea()
-            time.sleep(0.8)
+            print("\n  👋 ¡Hasta luego! Gracias por usar KAOS")
+            time.sleep(1)
             break
         else:
             linea()
-            lento("  ⚠️ Opción no válida. Intenta nuevamente.", 0.03)
+            print("  ⚠️ Opción inválida. Intentá nuevamente.")
             linea()
-            time.sleep(1.2)
+            time.sleep(1)
 
 if __name__ == "__main__":
     main()
