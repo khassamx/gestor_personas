@@ -33,7 +33,7 @@ except ImportError as e:
     exit()
 
 # Importar funciones del sistema
-from funciones_aux import cargar_datos, guardar_datos
+from funciones_aux import cargar_datos, guardar_datos, linea, lento
 
 # ─────────── VARIABLES GLOBALES ───────────
 MODO_GUARDAR_TEXTO = False
@@ -73,7 +73,7 @@ def extraer_datos_del_texto(texto):
         if datos["informacion_extra"]:
             break
     
-    # Buscar nombre completo (2 o más palabras, mayúsculas iniciales)
+    # Buscar nombre completo
     patron_nombre = re.compile(r'^([A-ZÁ-Ž][a-zá-ž]+\s+[A-ZÁ-Ž][a-zá-ž\s]{4,})$')
     for linea in lineas:
         if len(linea) > 8 and not any(c.isdigit() for c in linea):
@@ -199,7 +199,6 @@ def lista(update: Update, context: CallbackContext):
         estrella = " ⭐" if p.get("favorito") else ""
         texto += f"{idx}. {nombre}{estrella}\n   🆔 {cedula} | 📱 {celular}\n\n"
         
-        # Enviar en partes si es muy largo
         if len(texto) > 3000:
             update.message.reply_text(texto, parse_mode=ParseMode.MARKDOWN)
             texto = ""
@@ -222,28 +221,23 @@ def recibir_imagen(update: Update, context: CallbackContext):
     mensaje = update.message.reply_text("📷 Recibí la imagen... leyendo datos ⏳")
     
     try:
-        # Descargar imagen
         foto = update.message.photo[-1].get_file()
         nombre_archivo = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
         ruta_imagen = os.path.join(CARPETA_TEMP, nombre_archivo)
         foto.download(ruta_imagen)
         
-        # Leer con Tesseract
         imagen = Image.open(ruta_imagen)
         texto_leido = pytesseract.image_to_string(imagen, lang='spa')
         
-        # Borrar archivo temporal
         os.remove(ruta_imagen)
         
         if not texto_leido.strip():
             mensaje.edit_text("⚠️ No pude leer el texto de la imagen.\nIntentá con otra más clara o usa /1 para escribirlo manualmente.")
             return
         
-        # Extraer datos
         datos = extraer_datos_del_texto(texto_leido)
         context.user_data["datos_pendientes"] = datos
         
-        # Mostrar resumen
         resumen = "📋 *DATOS DETECTADOS:*\n\n"
         resumen += f"👤 *Nombre:*   {datos.get('nombre_completo') or 'No detectado'}\n"
         resumen += f"🆔 *Cédula:*   {datos.get('numero_cedula') or 'No detectado'}\n"
@@ -327,7 +321,6 @@ def recibir_texto(update: Update, context: CallbackContext):
         elif paso == 3:
             datos_temporales["datos"]["informacion_extra"] = texto
             
-            # Guardar
             p = {
                 **datos_temporales["datos"],
                 "donde_vive": "", "barrio": "", "ciudad": "", "edad": "", "profesion": "", "favorito": False
@@ -350,13 +343,10 @@ def recibir_texto(update: Update, context: CallbackContext):
             )
         return
     
-    # Mensaje por defecto
     update.message.reply_text("Hola! 👋 Enviame una imagen para leer los datos o escribí /comandos para ver qué puedo hacer.")
 
 # ─────────── INICIAR BOT ───────────
 def ejecutar_bot_telegram():
-    from funciones_aux import linea, lento
-    
     if not TOKEN or TOKEN == "PON_TU_TOKEN_AQUI":
         linea()
         lento("  ⚠️ No se configuró el Token del Bot.", 0.03)
@@ -365,3 +355,28 @@ def ejecutar_bot_telegram():
         return
     
     updater = Updater(
+        TOKEN,
+        use_context=True,
+        request_kwargs={'read_timeout': 30, 'connect_timeout': 30}
+    )
+    
+    dp = updater.dispatcher
+    
+    # Comandos
+    dp.add_handler(CommandHandler('start', start))
+    dp.add_handler(CommandHandler('comandos', comandos))
+    dp.add_handler(CommandHandler('ayuda', ayuda))
+    dp.add_handler(CommandHandler('1', cmd_uno))
+    dp.add_handler(CommandHandler('cancelar', cancelar))
+    dp.add_handler(CommandHandler('lista', lista))
+    dp.add_handler(CommandHandler('buscar', buscar))
+    dp.add_handler(CommandHandler('cantidad', cantidad))
+    
+    # Mensajes
+    dp.add_handler(MessageHandler(Filters.photo, recibir_imagen))
+    dp.add_handler(MessageHandler(Filters.text & ~Filters.command, recibir_texto))
+    
+    linea()
+    lento(f"       🤖 {NOMBRE_BOT} — v{VERSION}", 0.05)
+    linea()
+    lento("  ✅ Bot iniciado correctamente!", 0.0
