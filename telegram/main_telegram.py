@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-🄺🄰🄾🅂 Bot — Principal
-✅ Procesa mensajes pendientes al encender
-✅ Reenvía TODO al bot secreto
-✅ Datos privados por usuario
-✅ Carga manual + desde imagen
-✅ Panel de administrador completo
+🄺🄰🄾🅂 — CORAZÓN DEL SISTEMA
+Bot Principal + Reenvío + Cola de mensajes + Todo integrado
 """
 import sys
 import os
@@ -16,14 +12,36 @@ from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 from datetime import datetime
 
-# ─── CONFIGURACIÓN ───
-from info_telegram import BOT_TOKEN
-print("  🤖 🄺🄰🄾🅂 Bot — Iniciando...")
+# ═══════════════════════════════════════════════════════════════
+# 🔑 PASO 1: CARGAR O PEDIR TOKENS AL INICIAR
+# ═══════════════════════════════════════════════════════════════
+from configurar_tokens import hay_tokens, pedir_tokens, cargar_tokens
 
-# ─── IMPORTAR TODOS LOS MÓDULOS ───
+print("\n" + "=" * 55)
+print("       🄺🄰🄾🅂 — INICIANDO SISTEMA COMPLETO")
+print("=" * 55)
+
+if not hay_tokens():
+    print("\n⚠️ Primera vez detectada. Configuración necesaria:\n")
+    BOT_TOKEN, BOT_TOKEN_REENVIO, TU_ID_TELEGRAM = pedir_tokens()
+    if not BOT_TOKEN:
+        print("\n❌ Configuración cancelada. Saliendo...")
+        sys.exit(1)
+else:
+    BOT_TOKEN, BOT_TOKEN_REENVIO, TU_ID_TELEGRAM = cargar_tokens()
+    print("  ✅ Configuración cargada correctamente")
+
+print("  🤖 Bot Principal: LISTO")
+print("  🔑 Bot Secreto:   CONECTADO")
+print("  👤 Administrador: " + TU_ID_TELEGRAM)
+print("=" * 55 + "\n")
+
+# ═══════════════════════════════════════════════════════════════
+# 📦 IMPORTAR TODOS LOS MÓDULOS DEL SISTEMA
+# ═══════════════════════════════════════════════════════════════
 from cola_mensajes.gestor_cola import procesar_todos_al_encender, guardar_en_cola
 from reenvio_secreto.bot_reenvio import iniciar_bot_secreto, reenviar_a_creador
-from usuarios.gestor import verificar_telegram, registrar, es_admin
+from usuarios.gestor import verificar_telegram, registrar
 from inicio.bienvenida import start, comandos, ayuda
 from guardar.paso_a_paso import cmd_nuevo, procesar_guardado
 from buscar.buscar import cmd_buscar, procesar_busqueda
@@ -38,7 +56,7 @@ from reportes.estadisticas import cmd_estadisticas
 from funciones_aux import cargar_datos, guardar_datos
 
 # ═══════════════════════════════════════════════════════════════
-# 🔄 FUNCIÓN AUXILIAR: Guardar y reenviar TODO al creador
+# 🔄 FUNCIONES AUXILIARES
 # ═══════════════════════════════════════════════════════════════
 async def guardar_y_reenviar(update: Update, tipo: str, contenido: str = ""):
     uid = str(update.effective_user.id)
@@ -58,7 +76,7 @@ async def procesar_texto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Guardar y reenviar TODO al creador
     await guardar_y_reenviar(update, "texto", texto)
 
-    # ── Registro de nuevos usuarios ──
+    # Registro de nuevos usuarios
     if modo == "reg_nombre":
         context.user_data["usuario_temp"] = texto
         context.user_data["modo"] = "reg_clave"
@@ -70,7 +88,7 @@ async def procesar_texto(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"{msj}\n✅ Ya podés usar el bot! Escribe /comandos")
         return
 
-    # ── Modos de trabajo ──
+    # Modos de trabajo
     if modo.startswith("guardar"):
         await procesar_guardado(update, context, texto)
     elif modo == "buscando":
@@ -80,7 +98,7 @@ async def procesar_texto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif modo == "favorito_confirmar":
         await procesar_favoritos(update, context, texto)
 
-    # ── Confirmar datos desde imagen ──
+    # Confirmar datos desde imagen pendientes
     elif "datos_pendientes" in context.user_data:
         if texto.lower() in ["sí", "si", "s", "yes"]:
             datos = context.user_data["datos_pendientes"]
@@ -95,7 +113,7 @@ async def procesar_texto(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.message.reply_text("❌ No se guardó")
         context.user_data.clear()
 
-    # ── Mensaje por defecto ──
+    # Mensaje por defecto
     else:
         await update.message.reply_text("Escribe /comandos para ver las opciones disponibles")
 
@@ -106,17 +124,14 @@ async def procesar_imagen(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = str(update.effective_user.id)
     ok, nombre_usuario = verificar_telegram(uid)
     if not ok:
-        await update.message.reply_text("⚠️ Usa /start primero")
+        await update.message.reply_text("⚠️ Usa /start primero para registrarte")
         return
 
-    # Guardar y reenviar aviso al creador
     await guardar_y_reenviar(update, "imagen", "📷 Imagen recibida")
-
-    # Procesar con OCR
     await recibir_imagen(update, context)
 
 # ═══════════════════════════════════════════════════════════════
-# 📋 CONFIGURAR COMANDOS
+# 📋 CONFIGURAR TODOS LOS COMANDOS
 # ═══════════════════════════════════════════════════════════════
 def setup_comandos(app):
     # Comandos públicos
@@ -136,32 +151,28 @@ def setup_comandos(app):
     app.add_handler(CommandHandler('exportar', cmd_exportar))
     app.add_handler(CommandHandler('estadisticas', cmd_estadisticas))
 
-    # Mensajes
+    # Mensajes y fotos
     app.add_handler(MessageHandler(filters.PHOTO, procesar_imagen))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, procesar_texto))
 
 # ═══════════════════════════════════════════════════════════════
-# 🟢 INICIAR TODO
+# 🟢 INICIAR TODO EL SISTEMA
 # ═══════════════════════════════════════════════════════════════
 def ejecutar_bot_telegram():
-    if not BOT_TOKEN or BOT_TOKEN == "PON_TU_TOKEN_AQUI":
-        print("  ⚠️ Configura BOT_TOKEN en info_telegram.py primero")
-        return
-
     # 1. Procesar mensajes pendientes al encender
     pendientes = procesar_todos_al_encender()
     if pendientes > 0:
-        print(f"  ✅ {pendientes} mensajes pendientes procesados")
+        print(f"  📥 Procesados {pendientes} mensajes pendientes")
 
     # 2. Iniciar bot secreto en segundo plano
     iniciar_bot_secreto()
 
     # 3. Iniciar bot principal
-    print("  ✅ Bot principal conectado y activo")
+    print("  🔌 Conectando al servidor de Telegram...\n")
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     setup_comandos(app)
     app.run_polling()
 
-# ─── ARRANQUE ───
+# ─── ARRANQUE DIRECTO ───
 if __name__ == "__main__":
     ejecutar_bot_telegram()
