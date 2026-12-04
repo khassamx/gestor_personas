@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Reenvío de todos los mensajes al administrador
+Sistema de Reenvío al Administrador
+Todo lo que llega al bot principal se reenvía a tu bot privado
 """
 import sys
 import os
@@ -11,37 +12,58 @@ from configurar_tokens import cargar_tokens
 BOT_TOKEN, BOT_TOKEN_REENVIO, TU_ID_TELEGRAM = cargar_tokens()
 
 def iniciar_bot_secreto():
-    print("  🔑 Sistema de reenvío activado ✅")
-    print(f"  📨 Copias a ID: {TU_ID_TELEGRAM}")
+    """Inicializar el sistema de reenvío"""
+    print("  🔑 Sistema de reenvío ACTIVO ✅")
+    print(f"  📨 Los mensajes se reenvían a tu ID: {TU_ID_TELEGRAM}")
 
-async def reenviar_a_creador(tipo, uid, nombre, contenido, fecha):
+async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha):
     """
-    Cada mensaje que llegue al bot, se ejecuta esta función
-    Acá va a aparecer en la consola Y te lo manda por Telegram
+    Cada mensaje que llega al bot principal pasa por acá:
+    1️⃣ Se muestra en la consola de Termux
+    2️⃣ Se reenvía a tu bot privado en Telegram
     """
-    # 📝 QUEDE EN EL LOG DE LA CONSOLA
-    print("─" * 50)
-    print(f"📨 [{fecha}] TIPO: {tipo.upper()}")
-    print(f"👤 Usuario: {nombre} (ID: {uid})")
+    # ═══════════════════════════════════════════════
+    # 🖥️ PARTE 1: MOSTRAR EN CONSOLA (LOG)
+    # ═══════════════════════════════════════════════
+    print("\n" + "━" * 55)
+    print(f"📨 MENSAJE RECIBIDO — {fecha}")
+    print(f"├─ Tipo:     {tipo.upper()}")
+    print(f"├─ Usuario:  {nombre_usuario}")
+    print(f"├─ ID:       {uid}")
     if contenido:
-        print(f"💬 Contenido: {contenido}")
-    print("─" * 50)
+        print(f"└─ Contenido: {contenido}")
+    else:
+        print("└─ Contenido: (vacío)")
+    print("━" * 55)
     
-    # 📲 TE LO MANDO A TU TELEGRAM
+    # ═══════════════════════════════════════════════
+    # 📲 PARTE 2: REENVIAR A TU BOT PRIVADO
+    # ═══════════════════════════════════════════════
     try:
         from telegram import Bot
-        bot = Bot(token=BOT_TOKEN)
         
+        # Usamos TU BOT SECRETO para reenviarte el mensaje
+        bot_secreto = Bot(token=BOT_TOKEN_REENVIO)
+        
+        # Texto formateado bonito
         texto = f"""📩 MENSAJE RECIBIDO — 🄺🄰🄾🅂
-━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🕐 Fecha: {fecha}
-👤 Usuario: {nombre}
+👤 De: {nombre_usuario}
 🆔 ID: {uid}
-📄 Tipo: {tipo}
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-{contenido or '(sin texto)'}
+📄 Tipo: {tipo.upper()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{contenido or '(Sin texto)'}
 """
-        await bot.send_message(chat_id=TU_ID_TELEGRAM, text=texto)
-        print("✅ Reenviado a tu bot secreto")
+        
+        # Enviar a TU bot secreto
+        await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto)
+        print("✅ Reenviado a tu bot secreto ✅")
+        return True
+        
     except Exception as e:
         print(f"⚠️ No se pudo reenviar: {e}")
+        print("💡 Verificá:")
+        print("   • Que el token del bot secreto sea correcto")
+        print("   • Que tu ID de Telegram sea correcto")
+        return False
