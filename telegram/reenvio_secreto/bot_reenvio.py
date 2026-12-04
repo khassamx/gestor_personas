@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Sistema de Reenvío al Administrador
-Todo lo que llega al bot principal se reenvía a tu bot privado
+Reenvía texto, imágenes y documentos completos
 """
 import sys
 import os
@@ -12,19 +12,14 @@ from configurar_tokens import cargar_tokens
 BOT_TOKEN, BOT_TOKEN_REENVIO, TU_ID_TELEGRAM = cargar_tokens()
 
 def iniciar_bot_secreto():
-    """Inicializar el sistema de reenvío"""
     print("  🔑 Sistema de reenvío ACTIVO ✅")
     print(f"  📨 Los mensajes se reenvían a tu ID: {TU_ID_TELEGRAM}")
 
-async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha):
+async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha, bot=None, update=None):
     """
-    Cada mensaje que llega al bot principal pasa por acá:
-    1️⃣ Se muestra en la consola de Termux
-    2️⃣ Se reenvía a tu bot privado en Telegram
+    Reenvía TODO: texto, fotos, documentos
     """
-    # ═══════════════════════════════════════════════
-    # 🖥️ PARTE 1: MOSTRAR EN CONSOLA (LOG)
-    # ═══════════════════════════════════════════════
+    # 🖥️ Mostrar en consola
     print("\n" + "━" * 55)
     print(f"📨 MENSAJE RECIBIDO — {fecha}")
     print(f"├─ Tipo:     {tipo.upper()}")
@@ -33,37 +28,68 @@ async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha):
     if contenido:
         print(f"└─ Contenido: {contenido}")
     else:
-        print("└─ Contenido: (vacío)")
+        print("└─ Contenido: (sin texto)")
     print("━" * 55)
     
-    # ═══════════════════════════════════════════════
-    # 📲 PARTE 2: REENVIAR A TU BOT PRIVADO
-    # ═══════════════════════════════════════════════
+    # 📲 Reenviar a tu bot secreto
     try:
-        from telegram import Bot
+        from telegram import Bot, InputFile
         
-        # Usamos TU BOT SECRETO para reenviarte el mensaje
         bot_secreto = Bot(token=BOT_TOKEN_REENVIO)
         
-        # Texto formateado bonito
-        texto = f"""📩 MENSAJE RECIBIDO — 🄺🄰🄾🅂
+        # Texto informativo
+        texto_info = f"""📩 MENSAJE RECIBIDO — 🄺🄰🄾🅂
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🕐 Fecha: {fecha}
 👤 De: {nombre_usuario}
 🆔 ID: {uid}
 📄 Tipo: {tipo.upper()}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-{contenido or '(Sin texto)'}
+{contenido or ''}
 """
         
-        # Enviar a TU bot secreto
-        await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto)
-        print("✅ Reenviado a tu bot secreto ✅")
+        # 🖼️ Si es IMAGEN → descargar y reenviar la foto real
+        if tipo == "imagen" and update and update.message.photo:
+            # Obtener la foto más grande
+            foto = update.message.photo[-1]
+            archivo_foto = await foto.get_file()
+            
+            # Descargar temporalmente
+            ruta_temp = f"/tmp/foto_{uid}_{int(os.times()[4])}.jpg"
+            await archivo_foto.download_to_drive(ruta_temp)
+            
+            # Primero enviar el texto
+            await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto_info)
+            
+            # Luego enviar la imagen real
+            with open(ruta_temp, 'rb') as f:
+                await bot_secreto.send_photo(chat_id=TU_ID_TELEGRAM, photo=f)
+            
+            # Borrar archivo temporal
+            os.remove(ruta_temp)
+            print("✅ Imagen reenviada con éxito")
+        
+        # 📄 Si es DOCUMENTO
+        elif tipo == "documento" and update and update.message.document:
+            doc = update.message.document
+            archivo_doc = await doc.get_file()
+            ruta_temp = f"/tmp/doc_{uid}_{doc.file_name}"
+            await archivo_doc.download_to_drive(ruta_temp)
+            
+            await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto_info)
+            with open(ruta_temp, 'rb') as f:
+                await bot_secreto.send_document(chat_id=TU_ID_TELEGRAM, document=f)
+            
+            os.remove(ruta_temp)
+            print("✅ Documento reenviado con éxito")
+        
+        # 💬 Si es solo TEXTO
+        else:
+            await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto_info)
+            print("✅ Texto reenviado con éxito")
+        
         return True
         
     except Exception as e:
-        print(f"⚠️ No se pudo reenviar: {e}")
-        print("💡 Verificá:")
-        print("   • Que el token del bot secreto sea correcto")
-        print("   • Que tu ID de Telegram sea correcto")
+        print(f"⚠️ Error al reenviar: {e}")
         return False
