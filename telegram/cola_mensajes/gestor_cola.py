@@ -1,85 +1,36 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-Gestor de mensajes pendientes
-Cuando el bot se apaga, todo se guarda acá. Al encender, se procesa automáticamente
-"""
-import os
 import json
+import os
 from datetime import datetime
 
-ARCHIVO_COLA = os.path.join(os.path.dirname(__file__), "cola_pendientes.json")
+ARCHIVO_COLA = os.path.join(os.path.dirname(__file__), "mensajes_pendientes.json")
 
-def _asegurar_archivo():
-    if not os.path.exists(ARCHIVO_COLA):
-        with open(ARCHIVO_COLA, "w", encoding="utf-8") as f:
-            json.dump([], f)
+if not os.path.exists(ARCHIVO_COLA):
+    with open(ARCHIVO_COLA, "w", encoding="utf-8") as f:
+        json.dump([], f)
 
-def guardar_en_cola(tipo, id_usuario, nombre_usuario, contenido, fecha=None):
-    """Guarda un mensaje/imagen que llegó mientras el bot estaba apagado"""
-    _asegurar_archivo()
-    if not fecha:
-        fecha = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-    
-    mensaje = {
-        "tipo": tipo,  # "texto" o "imagen"
-        "id_usuario": str(id_usuario),
-        "nombre_usuario": nombre_usuario,
+def guardar_en_cola(tipo, uid, nombre, contenido, fecha):
+    with open(ARCHIVO_COLA, "r", encoding="utf-8") as f:
+        cola = json.load(f)
+    cola.append({
+        "tipo": tipo,
+        "uid": uid,
+        "nombre_usuario": nombre,
         "contenido": contenido,
-        "fecha_recibido": fecha,
-        "procesado": False
-    }
-    
-    with open(ARCHIVO_COLA, "r", encoding="utf-8") as f:
-        cola = json.load(f)
-    
-    cola.append(mensaje)
-    
+        "fecha_recibido": fecha
+    })
     with open(ARCHIVO_COLA, "w", encoding="utf-8") as f:
         json.dump(cola, f, ensure_ascii=False, indent=2)
-    
-    print(f"  📥 Guardado en cola: {nombre_usuario} — {tipo}")
 
-def obtener_pendientes(id_usuario=None):
-    """Trae los mensajes pendientes, opcionalmente de un usuario específico"""
-    _asegurar_archivo()
+def obtener_pendientes():
     with open(ARCHIVO_COLA, "r", encoding="utf-8") as f:
-        cola = json.load(f)
-    
-    if id_usuario:
-        return [m for m in cola if not m["procesado"] and m["id_usuario"] == str(id_usuario)]
-    return [m for m in cola if not m["procesado"]]
-
-def marcar_como_procesado(id_usuario, tipo, contenido=None):
-    """Marca un mensaje como ya procesado"""
-    _asegurar_archivo()
-    with open(ARCHIVO_COLA, "r", encoding="utf-8") as f:
-        cola = json.load(f)
-    
-    for m in cola:
-        if not m["procesado"] and m["id_usuario"] == str(id_usuario) and m["tipo"] == tipo:
-            if contenido is None or m["contenido"] == contenido:
-                m["procesado"] = True
-    
-    with open(ARCHIVO_COLA, "w", encoding="utf-8") as f:
-        json.dump(cola, f, ensure_ascii=False, indent=2)
+        return json.load(f)
 
 def procesar_todos_al_encender():
-    """Se ejecuta AUTOMÁTICAMENTE al prender el bot — procesa todo lo pendiente"""
     pendientes = obtener_pendientes()
-    if not pendientes:
-        return 0
-    
-    print(f"\n  ⏳ Hay {len(pendientes)} mensajes pendientes por procesar...")
+    if pendientes:
+        print(f"📥 {len(pendientes)} mensajes en cola procesados")
+        with open(ARCHIVO_COLA, "w", encoding="utf-8") as f:
+            json.dump([], f)
     return len(pendientes)
-
-def limpiar_procesados():
-    """Borra lo que ya fue procesado (opcional)"""
-    _asegurar_archivo()
-    with open(ARCHIVO_COLA, "r", encoding="utf-8") as f:
-        cola = json.load(f)
-    
-    cola = [m for m in cola if not m["procesado"]]
-    
-    with open(ARCHIVO_COLA, "w", encoding="utf-8") as f:
-        json.dump(cola, f, ensure_ascii=False, indent=2)
