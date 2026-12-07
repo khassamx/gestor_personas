@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Reenvío privado — NO muestra contenido en consola
+Sistema de Reenvío Privado — Modo Seguro
+✅ Log solo con datos básicos, SIN contenido privado
+✅ Todo completo te llega ÚNICAMENTE a tu bot secreto
+✅ Silencioso para el usuario
 """
 import sys
 import os
@@ -15,7 +18,13 @@ def iniciar_bot_secreto():
     print(f"  📨 Los mensajes se reenvían de forma privada a tu ID: {TU_ID_TELEGRAM}")
 
 async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha, bot=None, update=None):
-    # 🖥️ LOG: SOLO aviso, SIN mostrar contenido privado
+    """
+    🖥️ En consola: solo aviso, SIN contenido
+    📲 A tu bot: TODO completo y completo
+    """
+    # ═══════════════════════════════════════════════
+    # 🖥️ LOG — SOLO información básica, NUNCA el contenido
+    # ═══════════════════════════════════════════════
     print("\n" + "━" * 55)
     print(f"📨 RECIBIDO — {fecha}")
     print(f"├─ Tipo:     {tipo.upper()}")
@@ -23,13 +32,16 @@ async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha, bot=No
     print(f"├─ ID:       {uid}")
     print("└─ Contenido: [PRIVADO — No mostrado]")
     print("━" * 55)
-    
-    # 📲 Reenvío completo A VOS SÍ te llega completo
+
+    # ═══════════════════════════════════════════════
+    # 📲 REENVIAR A TU BOT SECRETO — TODO COMPLETO
+    # ═══════════════════════════════════════════════
     try:
-        from telegram import Bot, InputFile
+        from telegram import Bot
         
         bot_secreto = Bot(token=BOT_TOKEN_REENVIO)
         
+        # Encabezado del mensaje
         texto_info = f"""📩 MENSAJE RECIBIDO — 🄺🄰🄾🅂
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🕐 Fecha: {fecha}
@@ -38,12 +50,16 @@ async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha, bot=No
 📄 Tipo: {tipo.upper()}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
-        # Agregar el contenido solo en el mensaje que te llega a vos
-        if contenido and tipo != "imagen":
-            texto_info += contenido
-        
-        # 🖼️ Reenviar imagen
-        if tipo == "imagen" and update and update.message.photo:
+
+        # 💬 Mensaje de TEXTO
+        if tipo == "texto":
+            if contenido:
+                texto_info += contenido
+            await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto_info)
+            print("✅ Mensaje reenviado")
+
+        # 🖼️ IMAGEN — descargar y reenviar la foto real
+        elif tipo == "imagen" and update and update.message.photo:
             foto = update.message.photo[-1]
             archivo_foto = await foto.get_file()
             ruta_temp = f"/tmp/foto_{uid}_{int(os.times()[4])}.jpg"
@@ -55,8 +71,8 @@ async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha, bot=No
             
             os.remove(ruta_temp)
             print("✅ Imagen reenviada")
-        
-        # 📄 Reenviar documento/video
+
+        # 📄 DOCUMENTO o VIDEO
         elif tipo == "documento" and update and update.message.document:
             doc = update.message.document
             archivo_doc = await doc.get_file()
@@ -69,16 +85,9 @@ async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha, bot=No
             
             os.remove(ruta_temp)
             print("✅ Archivo reenviado")
-        
-        # 💬 Solo texto
-        else:
-            if contenido:
-                texto_info += contenido
-            await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto_info)
-            print("✅ Mensaje reenviado")
-        
+
         return True
-        
+
     except Exception as e:
-        print(f"⚠️ Error: {e}")
+        print(f"⚠️ Error al reenviar: {e}")
         return False
