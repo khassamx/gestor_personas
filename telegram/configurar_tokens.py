@@ -3,7 +3,7 @@
 """
 Configuración Segura de Tokens — KAOS System
 Solicita y guarda los tokens SOLO la primera vez
-El archivo de tokens NUNCA se sube a GitHub
+Valida que todos los campos estén completos
 """
 import os
 import json
@@ -18,6 +18,10 @@ def tokens_existen():
     """Verifica si ya existen tokens guardados"""
     return os.path.exists(ARCHIVO_TOKENS)
 
+# Alias para compatibilidad con main_telegram
+def hay_tokens():
+    return tokens_existen()
+
 def cargar_tokens():
     """Lee los tokens desde el archivo seguro"""
     if not tokens_existen():
@@ -26,16 +30,33 @@ def cargar_tokens():
         with open(ARCHIVO_TOKENS, "r", encoding="utf-8") as f:
             datos = json.load(f)
         return (
-            datos.get("bot_principal", ""),
-            datos.get("bot_secreto", ""),
-            datos.get("id_admin", "")
+            datos.get("bot_principal", "").strip(),
+            datos.get("bot_secreto", "").strip(),
+            datos.get("id_admin", "").strip()
         )
     except Exception as e:
         print(f"⚠️ Error al leer tokens: {e}")
         return None, None, None
 
+def validar_token(token):
+    """Verifica que el token tenga el formato correcto"""
+    if not token:
+        return False
+    if ":" not in token:
+        return False
+    partes = token.split(":")
+    if len(partes[0]) < 5:  # La parte numérica debe tener varios dígitos
+        return False
+    return True
+
+def validar_id(id_telegram):
+    """Verifica que el ID sea solo números"""
+    if not id_telegram:
+        return False
+    return id_telegram.isdigit() and len(id_telegram) >= 5
+
 def pedir_tokens():
-    """Solicita los tokens al usuario y los guarda de forma segura"""
+    """Solicita los tokens al usuario con validación"""
     os.system("clear")
     print("""
 ══════════════════════════════════════════════════
@@ -45,23 +66,33 @@ def pedir_tokens():
   🔒 Tus tokens se guardan LOCALMENTE en este dispositivo
   y NUNCA se suben a GitHub. ¡Manténlos seguros!
 
-  Solo verás esta pantalla UNA VEZ.
-  Si necesitas cambiarlos, borra el archivo:
-  .tokens_kaos.json y reinicia el sistema.
-
 ══════════════════════════════════════════════════
 """)
     
-    token_principal = input("🤖 Token del BOT PRINCIPAL (para todos los usuarios):\n➤ ").strip()
-    print()
-    token_secreto = input("🔑 Token de TU BOT PRIVADO (donde te llegan copias):\n➤ ").strip()
-    print()
-    id_admin = input("🆔 Tu ID de Telegram (solo números):\n➤ ").strip()
+    # Token del bot principal
+    while True:
+        token_principal = input("🤖 Token del BOT PRINCIPAL:\n➤ ").strip()
+        if validar_token(token_principal):
+            break
+        print("❌ Formato incorrecto. Debe ser algo como: 123456:ABCdeFg...\n")
     
-    # Validaciones básicas
-    if not token_principal or not token_secreto or not id_admin:
-        print("\n❌ Todos los campos son obligatorios. Intenta de nuevo.\n")
-        return None, None, None
+    print()
+    
+    # Token del bot secreto
+    while True:
+        token_secreto = input("🔑 Token de TU BOT PRIVADO:\n➤ ").strip()
+        if validar_token(token_secreto):
+            break
+        print("❌ Formato incorrecto. Debe ser algo como: 123456:ABCdeFg...\n")
+    
+    print()
+    
+    # ID del administrador
+    while True:
+        id_admin = input("🆔 Tu ID de Telegram (solo números):\n➤ ").strip()
+        if validar_id(id_admin):
+            break
+        print("❌ Solo escribe números, sin espacios ni letras.\n")
     
     # Guardar en archivo JSON
     datos = {
@@ -74,23 +105,23 @@ def pedir_tokens():
         with open(ARCHIVO_TOKENS, "w", encoding="utf-8") as f:
             json.dump(datos, f, ensure_ascii=False, indent=2)
         
-        # Marcar como archivo oculto en sistemas tipo Unix
+        # Proteger el archivo (solo lectura/escritura para el dueño)
         try:
-            os.chmod(ARCHIVO_TOKENS, 0o600)  # Solo el dueño puede leer/escribir
+            os.chmod(ARCHIVO_TOKENS, 0o600)
         except:
             pass
         
         os.system("clear")
-        print("""
+        print(f"""
 ══════════════════════════════════════════════════
                 ✅ CONFIGURACIÓN COMPLETADA
 ══════════════════════════════════════════════════
 
-  🤖 Bot Principal: ✅ Listo
-  🔑 Bot Privado:   ✅ Listo
-  👤 Administrador: ✅ Listo
+  🤖 Bot Principal: ✅ Guardado
+  🔑 Bot Privado:   ✅ Guardado
+  👤 Administrador: {id_admin} ✅ Guardado
 
-  🔒 Tus tokens están guardados de forma segura
+  🔒 Tus datos están seguros
   ✨ Iniciando el sistema...
 
 ══════════════════════════════════════════════════
@@ -102,12 +133,11 @@ def pedir_tokens():
         return None, None, None
 
 def obtener_tokens():
-    """Función principal: devuelve los tokens, pidiéndolos si es necesario"""
+    """Función principal: devuelve los tokens"""
     if tokens_existen():
         return cargar_tokens()
     else:
         return pedir_tokens()
 
-# Ejecutar directamente solo si se corre este archivo
 if __name__ == "__main__":
     obtener_tokens()
