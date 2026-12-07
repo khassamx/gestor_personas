@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Sistema de Cola de Mensajes
-Guarda todos los mensajes en JSON para que no se pierdan
+Sistema de Cola de Mensajes — Modo Privado
+Guarda solo datos básicos, SIN contenido privado visible
 """
 import json
 import os
@@ -16,7 +16,7 @@ if not os.path.exists(ARCHIVO_COLA):
         json.dump([], f)
 
 def guardar_en_cola(tipo, uid, nombre_usuario, contenido, fecha):
-    """Guardar un mensaje en la cola"""
+    """Guarda el registro pero SIN el contenido real por privacidad"""
     try:
         with open(ARCHIVO_COLA, "r", encoding="utf-8") as f:
             cola = json.load(f)
@@ -26,7 +26,7 @@ def guardar_en_cola(tipo, uid, nombre_usuario, contenido, fecha):
             "tipo": tipo,
             "uid": uid,
             "nombre_usuario": nombre_usuario,
-            "contenido": contenido,
+            "contenido": "[PRIVADO — No almacenado]",
             "fecha_recibido": fecha,
             "procesado": False
         }
@@ -36,14 +36,13 @@ def guardar_en_cola(tipo, uid, nombre_usuario, contenido, fecha):
         with open(ARCHIVO_COLA, "w", encoding="utf-8") as f:
             json.dump(cola, f, ensure_ascii=False, indent=2)
         
-        print(f"💾 Guardado en cola: {nombre_usuario} → {tipo}")
         return True
     except Exception as e:
         print(f"❌ Error al guardar en cola: {e}")
         return False
 
 def obtener_pendientes():
-    """Obtener todos los mensajes sin procesar"""
+    """Obtener lista de mensajes pendientes (sin contenido)"""
     try:
         with open(ARCHIVO_COLA, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -52,13 +51,13 @@ def obtener_pendientes():
         return []
 
 def procesar_todos_al_encender():
-    """Mostrar y limpiar la cola al encender el bot"""
+    """Muestra resumen al encender, limpia cola"""
     pendientes = obtener_pendientes()
     if pendientes:
-        print(f"\n📥 Hay {len(pendientes)} mensaje(s) guardado(s):")
+        print(f"\n📥 {len(pendientes)} mensaje(s) recibido(s) mientras estaba apagado:")
         for m in pendientes:
-            print(f"  ├─ [{m['fecha_recibido']}] {m['nombre_usuario']}: {m['contenido'][:50]}")
-        # Limpiar cola después de mostrar
+            print(f"  ├─ [{m['fecha_recibido']}] {m['nombre_usuario']} — {m['tipo'].upper()}")
+        # Limpiar cola
         with open(ARCHIVO_COLA, "w", encoding="utf-8") as f:
             json.dump([], f)
     return len(pendientes)
