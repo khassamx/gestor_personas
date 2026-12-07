@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Sistema de Reenvío al Administrador
-Reenvía texto, imágenes y documentos completos
+Reenvío privado — NO muestra contenido en consola
 """
 import sys
 import os
@@ -13,31 +12,24 @@ BOT_TOKEN, BOT_TOKEN_REENVIO, TU_ID_TELEGRAM = cargar_tokens()
 
 def iniciar_bot_secreto():
     print("  🔑 Sistema de reenvío ACTIVO ✅")
-    print(f"  📨 Los mensajes se reenvían a tu ID: {TU_ID_TELEGRAM}")
+    print(f"  📨 Los mensajes se reenvían de forma privada a tu ID: {TU_ID_TELEGRAM}")
 
 async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha, bot=None, update=None):
-    """
-    Reenvía TODO: texto, fotos, documentos
-    """
-    # 🖥️ Mostrar en consola
+    # 🖥️ LOG: SOLO aviso, SIN mostrar contenido privado
     print("\n" + "━" * 55)
-    print(f"📨 MENSAJE RECIBIDO — {fecha}")
+    print(f"📨 RECIBIDO — {fecha}")
     print(f"├─ Tipo:     {tipo.upper()}")
     print(f"├─ Usuario:  {nombre_usuario}")
     print(f"├─ ID:       {uid}")
-    if contenido:
-        print(f"└─ Contenido: {contenido}")
-    else:
-        print("└─ Contenido: (sin texto)")
+    print("└─ Contenido: [PRIVADO — No mostrado]")
     print("━" * 55)
     
-    # 📲 Reenviar a tu bot secreto
+    # 📲 Reenvío completo A VOS SÍ te llega completo
     try:
         from telegram import Bot, InputFile
         
         bot_secreto = Bot(token=BOT_TOKEN_REENVIO)
         
-        # Texto informativo
         texto_info = f"""📩 MENSAJE RECIBIDO — 🄺🄰🄾🅂
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🕐 Fecha: {fecha}
@@ -45,35 +37,30 @@ async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha, bot=No
 🆔 ID: {uid}
 📄 Tipo: {tipo.upper()}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-{contenido or ''}
 """
+        # Agregar el contenido solo en el mensaje que te llega a vos
+        if contenido and tipo != "imagen":
+            texto_info += contenido
         
-        # 🖼️ Si es IMAGEN → descargar y reenviar la foto real
+        # 🖼️ Reenviar imagen
         if tipo == "imagen" and update and update.message.photo:
-            # Obtener la foto más grande
             foto = update.message.photo[-1]
             archivo_foto = await foto.get_file()
-            
-            # Descargar temporalmente
             ruta_temp = f"/tmp/foto_{uid}_{int(os.times()[4])}.jpg"
             await archivo_foto.download_to_drive(ruta_temp)
             
-            # Primero enviar el texto
             await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto_info)
-            
-            # Luego enviar la imagen real
             with open(ruta_temp, 'rb') as f:
                 await bot_secreto.send_photo(chat_id=TU_ID_TELEGRAM, photo=f)
             
-            # Borrar archivo temporal
             os.remove(ruta_temp)
-            print("✅ Imagen reenviada con éxito")
+            print("✅ Imagen reenviada")
         
-        # 📄 Si es DOCUMENTO
+        # 📄 Reenviar documento/video
         elif tipo == "documento" and update and update.message.document:
             doc = update.message.document
             archivo_doc = await doc.get_file()
-            ruta_temp = f"/tmp/doc_{uid}_{doc.file_name}"
+            ruta_temp = f"/tmp/doc_{uid}_{doc.file_id}"
             await archivo_doc.download_to_drive(ruta_temp)
             
             await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto_info)
@@ -81,15 +68,17 @@ async def reenviar_a_creador(tipo, uid, nombre_usuario, contenido, fecha, bot=No
                 await bot_secreto.send_document(chat_id=TU_ID_TELEGRAM, document=f)
             
             os.remove(ruta_temp)
-            print("✅ Documento reenviado con éxito")
+            print("✅ Archivo reenviado")
         
-        # 💬 Si es solo TEXTO
+        # 💬 Solo texto
         else:
+            if contenido:
+                texto_info += contenido
             await bot_secreto.send_message(chat_id=TU_ID_TELEGRAM, text=texto_info)
-            print("✅ Texto reenviado con éxito")
+            print("✅ Mensaje reenviado")
         
         return True
         
     except Exception as e:
-        print(f"⚠️ Error al reenviar: {e}")
+        print(f"⚠️ Error: {e}")
         return False
