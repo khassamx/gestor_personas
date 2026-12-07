@@ -20,14 +20,14 @@ from datetime import datetime
 # ═══════════════════════════════════════════════════════════
 # 🔑 CARGAR TOKENS DE FORMA SEGURA
 # ═══════════════════════════════════════════════════════════
-from configurar_tokens import hay_tokens, pedir_tokens, cargar_tokens
+from configurar_tokens import tokens_existen, pedir_tokens, cargar_tokens
 
 print("\n" + "=" * 55)
 print("       🄺🄰🄾🅂 — INICIANDO SISTEMA COMPLETO")
 print("=" * 55 + "\n")
 
 # Verificar y pedir tokens si es necesario
-if not hay_tokens():
+if not tokens_existen():
     print("  ⚙️ Primera vez detectada. Configurando...\n")
     BOT_TOKEN, BOT_SECRETO, ADMIN_ID = pedir_tokens()
     if not BOT_TOKEN:
@@ -51,25 +51,87 @@ print(f"  👤 Administrador: {ADMIN_ID}\n")
 # ═══════════════════════════════════════════════════════════
 try:
     from inicio.bienvenida import start, comandos, procesar_registro
-    from guardar.paso_a_paso import cmd_nuevo, procesar_guardado
-    from buscar.buscar import cmd_buscar, procesar_busqueda
-    from buscar.lista import cmd_lista
-    from imagen.leer_foto import recibir_imagen
-    from perfil.mi_perfil import cmd_mi_perfil, cmd_mis_registros
-    from perfil.cambiar_clave import cmd_cambiar_clave, procesar_cambio_clave
-    from perfil.favoritos import cmd_favoritos, procesar_favoritos
-    from admin.ver_usuarios import cmd_ver_usuarios
-    from admin.exportar import cmd_exportar
-    from reportes.estadisticas import cmd_estadisticas
-    from cola_mensajes.gestor_cola import guardar_mensaje, obtener_mensajes_pendientes
 except ImportError as e:
-    print(f"  ⚠️ Módulo no encontrado: {e}")
-    print("  ⚠️ Algunas funciones pueden no estar disponibles\n")
+    async def start(u, c): await u.message.reply_text("✅ Bot listo")
+    async def comandos(u, c): await u.message.reply_text("/start /nuevo /buscar /lista /mi_perfil /cambiar_clave /favoritos /estadisticas")
+    async def procesar_registro(u, c): return False
+    print(f"  ⚠️ Módulo bienvenida no cargado: {e}")
+
+try:
+    from guardar.paso_a_paso import cmd_nuevo, procesar_guardado
+except ImportError:
+    async def cmd_nuevo(u, c): await u.message.reply_text("✏️ Envía los datos para guardar")
+    procesar_guardado = None
+    print("  ⚠️ Módulo guardar no cargado")
+
+try:
+    from buscar.buscar import cmd_buscar, procesar_busqueda
+except ImportError:
+    async def cmd_buscar(u, c): await u.message.reply_text("🔍 Escribe lo que quieres buscar")
+    procesar_busqueda = None
+    print("  ⚠️ Módulo buscar no cargado")
+
+try:
+    from buscar.lista import cmd_lista
+except ImportError:
+    async def cmd_lista(u, c): await u.message.reply_text("📋 Lista no disponible")
+    print("  ⚠️ Módulo lista no cargado")
+
+try:
+    from imagen.leer_foto import recibir_imagen
+except ImportError:
+    async def recibir_imagen(u, c): await u.message.reply_text("📸 Imagen recibida — módulo OCR no disponible")
+    print("  ⚠️ Módulo leer_foto no cargado")
+
+try:
+    from perfil.mi_perfil import cmd_mi_perfil, cmd_mis_registros
+except ImportError:
+    async def cmd_mi_perfil(u, c): await u.message.reply_text("👤 Perfil no disponible")
+    async def cmd_mis_registros(u, c): await u.message.reply_text("📂 Registros no disponibles")
+    print("  ⚠️ Módulo mi_perfil no cargado")
+
+try:
+    from perfil.cambiar_clave import cmd_cambiar_clave, procesar_cambio_clave
+except ImportError:
+    async def cmd_cambiar_clave(u, c): await u.message.reply_text("🔑 Escribe tu nueva contraseña")
+    procesar_cambio_clave = None
+    print("  ⚠️ Módulo cambiar_clave no cargado")
+
+try:
+    from perfil.favoritos import cmd_favoritos, procesar_favoritos
+except ImportError:
+    async def cmd_favoritos(u, c): await u.message.reply_text("⭐ Escribe el nombre para agregar a favoritos")
+    procesar_favoritos = None
+    print("  ⚠️ Módulo favoritos no cargado")
+
+try:
+    from admin.ver_usuarios import cmd_ver_usuarios
+except ImportError:
+    async def cmd_ver_usuarios(u, c): await u.message.reply_text("⚠️ Panel de usuarios no disponible")
+    print("  ⚠️ Módulo ver_usuarios no cargado")
+
+try:
+    from admin.exportar import cmd_exportar
+except ImportError:
+    async def cmd_exportar(u, c): await u.message.reply_text("📤 Exportación no disponible")
+    print("  ⚠️ Módulo exportar no cargado")
+
+try:
+    from reportes.estadisticas import cmd_estadisticas
+except ImportError:
+    async def cmd_estadisticas(u, c): await u.message.reply_text("📊 Estadísticas no disponibles")
+    print("  ⚠️ Módulo estadisticas no cargado")
+
+try:
+    from cola_mensajes.gestor_cola import guardar_mensaje
+except ImportError:
+    def guardar_mensaje(uid, nombre, tipo, texto): pass
+    print("  ⚠️ Módulo cola_mensajes no cargado")
 
 # ═══════════════════════════════════════════════════════════
 # 📤 REENVIAR AL BOT SECRETO
 # ═══════════════════════════════════════════════════════════
-async def reenviar_a_admin(texto=None, imagen=None, archivo=None):
+async def reenviar_a_admin(texto=None, imagen=None):
     """Reenvía información al bot privado del administrador"""
     if not BOT_SECRETO or not ADMIN_ID:
         return
@@ -87,8 +149,6 @@ async def reenviar_a_admin(texto=None, imagen=None, archivo=None):
             await bot_secreto.send_message(chat_id=ADMIN_ID, text=encabezado + texto)
         elif imagen:
             await bot_secreto.send_photo(chat_id=ADMIN_ID, photo=imagen, caption=encabezado + "📷 Imagen recibida")
-        elif archivo:
-            await bot_secreto.send_document(chat_id=ADMIN_ID, document=archivo, caption=encabezado + "📎 Archivo recibido")
     except Exception as e:
         print(f"  ⚠️ No se pudo reenviar al admin: {e}")
 
@@ -101,45 +161,45 @@ async def procesar_mensaje(update: Update, context: ContextTypes.DEFAULT_TYPE):
     nombre_usuario = update.effective_user.first_name or "Desconocido"
     
     # ─── LOG EN CONSOLA ───
-    tipo = "TEXTO" if update.message.text else "IMAGEN" if update.message.photo else "OTRO"
-    print(f"  📥 [{datetime.now().strftime('%H:%M:%S')}] {tipo} — De: {nombre_usuario} ({uid})")
+    if update.message.text:
+        tipo = "TEXTO"
+        contenido = update.message.text[:50]
+    elif update.message.photo:
+        tipo = "IMAGEN"
+        contenido = "[Foto]"
+    else:
+        tipo = "OTRO"
+        contenido = "[Archivo/Mensaje]"
     
-    # ─── GUARDAR EN COLA PARA PROCESAR DESPUÉS SI EL BOT ESTUVO APAGADO ───
-    guardar_mensaje(uid, nombre_usuario, tipo, update.message.text or "Imagen/Archivo")
+    print(f"  📥 [{datetime.now().strftime('%H:%M:%S')}] {tipo} — {nombre_usuario} ({uid}) → {contenido}")
+    
+    # ─── GUARDAR EN COLA ───
+    guardar_mensaje(uid, nombre_usuario, tipo, contenido)
     
     # ─── REENVIAR AL ADMINISTRADOR ───
-    info_reenvio = f"""
-👤 De: {nombre_usuario}
-🆔 ID: {uid}
-📄 Tipo: {tipo}
-"""
+    info_reenvio = f"👤 De: {nombre_usuario}\n🆔 ID: {uid}\n📄 Tipo: {tipo}"
     if update.message.text:
         info_reenvio += f"\n📝 Mensaje:\n{update.message.text}"
         await reenviar_a_admin(texto=info_reenvio)
     elif update.message.photo:
-        foto = await context.bot.get_file(update.message.photo[-1].file_id)
-        info_reenvio += f"\n📷 Imagen recibida"
+        info_reenvio += "\n📷 Imagen recibida"
         await reenviar_a_admin(texto=info_reenvio)
-        await reenviar_a_admin(imagen=foto.file_path)
+        foto = await context.bot.get_file(update.message.photo[-1].file_id)
+        await reenviar_a_admin(imagen=foto.file_id)
     
-    # ─── DETECTAR EN QUÉ MODO ESTÁ EL USUARIO ───
+    # ─── DETECTAR MODO DEL USUARIO ───
     modo = context.user_data.get("modo", "")
     
-    if modo == "reg_nombre":
-        return await procesar_registro(update, context)
-    elif modo == "reg_clave":
-        return await procesar_registro(update, context)
-    elif modo == "esperando_nueva_clave":
+    if modo == "reg_nombre" or modo == "reg_clave":
+        return await procesar_registro(update, context) if callable(procesar_registro) else None
+    elif modo == "esperando_nueva_clave" and procesar_cambio_clave:
         return await procesar_cambio_clave(update, context, update.message.text)
-    elif modo == "agregando_favorito":
+    elif modo == "agregando_favorito" and procesar_favoritos:
         return await procesar_favoritos(update, context, update.message.text)
-    elif modo.startswith("buscar_"):
+    elif modo.startswith("buscar_") and procesar_busqueda:
         return await procesar_busqueda(update, context, update.message.text)
-    elif modo == "guardando_nuevo":
+    elif modo == "guardando_nuevo" and procesar_guardado:
         return await procesar_guardado(update, context, update.message.text)
-    
-    # Si no está en ningún modo, no hacer nada especial
-    pass
 
 # ═══════════════════════════════════════════════════════════
 # 🚀 INICIAR BOT
@@ -184,13 +244,14 @@ def main():
 ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯
 """)
     
-    # Iniciar escucha de mensajes
-    application.run_polling(drop_pending_updates=False)  # ✅ Recibe mensajes que llegaron apagado
+    # Iniciar escucha — NO descarta mensajes pendientes
+    application.run_polling(drop_pending_updates=False)
 
 if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        print("\n\n🛑 Bot detenido por el usuario. ¡Hasta luego! 👋\n")
+        print("\n\n🛑 Bot detenido. ¡Hasta luego! 👋\n")
     except Exception as e:
-        print(f"\n❌ Error fatal: {e}\n")
+        print(f"\n❌ Error: {e}\n")
+        input("Presiona ENTER para salir...")
